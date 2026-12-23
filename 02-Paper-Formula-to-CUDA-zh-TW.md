@@ -3,7 +3,7 @@
 # 2. 把論文公式直接變成融合 CUDA Kernel（一行 CUDA 都不用寫）
 
 這是 Tokamak 最大的賣點：**你只要寫一次前向（Forward）數學公式**，Tokamak 的符號自動微分編譯器就會自動：
-1. 推導所有精確偏微分（$\partial f/\partial x$、$\partial f/\partial w$ 等）。
+1. 推導所有精確偏微分（`∂f/∂x`、`∂f/∂w` 等）。
 2. 用 DAG 公共子表達式消除（CSE）化簡運算圖。
 3. 直接編譯並融合進 NVRTC CUDA Kernel（零多餘 VRAM 讀寫）。
 
@@ -11,7 +11,7 @@
 
 ## 情境 A：自訂激活函數（`defop`）
 
-假設某篇論文提出一個可學習激活函數 $f(x; w) = x \cdot \tanh(\text{softplus}(w \cdot x))$。
+假設某篇論文提出一個可學習激活函數 `f(x; w) = x · tanh(softplus(w · x))`。
 
 建立 `my_act.tkm`：
 ```yaml

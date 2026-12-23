@@ -49,7 +49,7 @@ tkm.exe studio --port 8080 --open
 
 **Tokamak Studio** でできること：
 1. **ドラッグ＆ドロップでモデル構築**：ビジュアルノードと `.tkm` テキストが双方向にリアルタイム同期。
-2. **Formula Lab（数式ラボ）**：`x * sigmoid(w * x)` などを入力すると、$f(x)$・$f'(x)$・$\partial f/\partial w$ のグラフを即座に描画し、4次 Richardson 数値勾配チェックを実行。
+2. **Formula Lab（数式ラボ）**：`x * sigmoid(w * x)` などを入力すると、`f(x)`・`f'(x)`・`∂f/∂w` のグラフを即座に描画し、4次 Richardson 数値勾配チェックを実行。
 3. **カーネル融合と VRAM の可視化**：`PlasmaGroup` 融合状態を確認し、ブラウザ上からそのまま GPU ベンチマークを実行。
 
 ---

@@ -49,7 +49,7 @@ tkm.exe studio --port 8080 --open
 
 在 **Tokamak Studio** 裡面你可以：
 1. **用拖拉的方式拼模型**：畫布與 `.tkm` 文字檔雙向即時同步。
-2. **公式實驗室（Formula Lab）**：直接輸入 `x * sigmoid(w * x)`，立刻畫出 $f(x)$、$f'(x)$、$\partial f/\partial w$ 曲線，並跑 4 階 Richardson 數值梯度檢查。
+2. **公式實驗室（Formula Lab）**：直接輸入 `x * sigmoid(w * x)`，立刻畫出 `f(x)`、`f'(x)`、`∂f/∂w` 曲線，並跑 4 階 Richardson 數值梯度檢查。
 3. **檢視融合與 VRAM**：一鍵看 `PlasmaGroup` 融合分組，直接在瀏覽器跑 GPU Benchmark。
 
 ---

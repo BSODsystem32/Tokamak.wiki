@@ -3,7 +3,7 @@
 # 2. 論文の数式を融合 CUDA カーネルに変換（CUDA コード 0 行）
 
 Tokamak 最大の強みはここです。**順伝播（Forward）の数式を 1 行書くだけ**で、記号自動微分コンパイラが自動的に：
-1. 厳密な偏微分（$\partial f/\partial x$、$\partial f/\partial w$ など）を導出
+1. 厳密な偏微分（`∂f/∂x`、`∂f/∂w` など）を導出
 2. DAG 共通部分式除去（CSE）で計算グラフを最適化
 3. NVRTC で融合 CUDA カーネルへコンパイル（余分な VRAM 読み書きゼロ）
 
@@ -11,7 +11,7 @@ Tokamak 最大の強みはここです。**順伝播（Forward）の数式を 1 
 
 ## ケース A：カスタム活性化関数（`defop`）
 
-論文で学習可能な活性化関数 $f(x; w) = x \cdot \tanh(\text{softplus}(w \cdot x))$ が提案されたとします。
+論文で学習可能な活性化関数 `f(x; w) = x · tanh(softplus(w · x))` が提案されたとします。
 
 `my_act.tkm` を作成：
 ```yaml

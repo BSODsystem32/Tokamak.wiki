@@ -3,7 +3,7 @@
 # 2. Turn a Paper Formula into a Fused CUDA Kernel (Zero CUDA Code)
 
 This is Tokamak's superpower: **you write the forward math once**, and Tokamak's symbolic autodiff compiler automatically:
-1. Computes exact partial derivatives ($\partial f/\partial x$, $\partial f/\partial w$, etc.).
+1. Computes exact partial derivatives (`∂f/∂x`, `∂f/∂w`, etc.).
 2. Simplifies the expression via DAG Common Subexpression Elimination (CSE).
 3. Fuses it directly into an NVRTC CUDA kernel (zero extra VRAM reads/writes).
 
@@ -11,7 +11,7 @@ This is Tokamak's superpower: **you write the forward math once**, and Tokamak's
 
 ## Case A: Custom Activation Function (`defop`)
 
-Suppose a paper proposes a learnable activation $f(x; w) = x \cdot \tanh(\text{softplus}(w \cdot x))$.
+Suppose a paper proposes a learnable activation `f(x; w) = x · tanh(softplus(w · x))`.
 
 Create `my_act.tkm`:
 ```yaml
@@ -98,5 +98,5 @@ ssm: RMSNorm(1e-5) -> GatedDeltaNet(heads=4, d=32, decay=SharpDecay, beta=MyBeta
 - **25 Built-in Functions:** `exp`, `log` / `ln`, `log1p`, `softplus`, `sqrt`, `rsqrt`, `sin`, `cos`, `tanh`, `erf`, `atan`, `abs`, `floor`, `trunc`, `mod`, `step`, `sigmoid`, `silu`, `relu`, `gelu`, `max`, `min`, `pow`, `clamp`, `where(cond, a, b)`
 
 > **How do I check my math didn't blow up?**
-> Open `tkm studio` → **Formula Lab** to plot $f(x)$ and its derivatives and run a 4th-order Richardson gradcheck before training, or run `tkm.exe numcheck`.
+> Open `tkm studio` → **Formula Lab** to plot `f(x)` and its derivatives and run a 4th-order Richardson gradcheck before training, or run `tkm.exe numcheck`.
 > Full specification: [docs/SPEC_DSL.md](https://github.com/BSODsystem32/Tokamak/blob/main/docs/SPEC_DSL.md).

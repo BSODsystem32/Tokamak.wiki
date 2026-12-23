@@ -49,7 +49,7 @@ tkm.exe studio --port 8080 --open
 
 Inside **Tokamak Studio**, you can:
 1. **Drag-and-drop layers** on a visual canvas and watch the `.tkm` blueprint update live (and vice versa).
-2. **Test custom math formulas** in the **Formula Lab**: type `x * sigmoid(w * x)`, see $f(x)$, $f'(x)$, and $\partial f/\partial w$ plotted immediately, and run a 4th-order Richardson numerical gradient check.
+2. **Test custom math formulas** in the **Formula Lab**: type `x * sigmoid(w * x)`, see `f(x)`, `f'(x)`, and `∂f/∂w` plotted immediately, and run a 4th-order Richardson numerical gradient check.
 3. **Inspect fusion & VRAM** (`PlasmaGroup` fusion overlay) and run live GPU benchmarks with one click.
 
 ---
