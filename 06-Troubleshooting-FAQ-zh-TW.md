@@ -3,6 +3,7 @@
 # 6. 疑難排解與 FAQ
 
 把研究者最常踩到的坑，全部用人話一次講清楚。
+> **提示：** 以下指令採跨平台寫法（`tkm`、`tkm_audit`）；Windows 環境對應為 `tkm.exe`、`tkm_audit.exe`。
 
 ---
 
@@ -17,7 +18,24 @@
 
 ---
 
-## 2. FP16 跟 BF16 該怎麼選？
+## 2. 顯存不足（OOM / `out of memory`）怎麼辦？
+如果執行時出現 `cudaErrorMemoryAllocation` 或 `out of memory`：
+- **先調小 `--batch`**（或 `--seq`），並改用梯度累積（`--grad-accum 4`）或在 `.tkm` 開啟 `checkpoint: true`。
+- **LLM / VLM / Diffusion 推論：** 加上 `--quant w4a16 --kv-quant int8`（Diffusion 請加 `--tiled-vae --low-vram`）。
+- **開練前先查精確 VRAM 佔用：** 執行 `tkm inspect model.tkm --batch 16 --emit-arena arena.json`。
+- 完整省顯存對照表與加速設定，請直接參考 **[5. 顯存與速度速查表](05-VRAM-and-Speed-Cheat-Sheet-zh-TW)**。
+
+---
+
+## 3. 出現 `CUDA driver version is insufficient`（驅動版本過舊）
+雖然預編譯包已經內附 CUDA 13.x Runtime 函式庫（`cudart` / `cublas` / `nvrtc`），**但本機的 NVIDIA 顯卡驅動程式仍須夠新，才能支援該版本的 CUDA Runtime**。
+- 請在終端機執行 `nvidia-smi`，查看右上角顯示的 **`CUDA Version`**。
+- 若版本低於預編譯包所對應的 CUDA 版本（例如本機驅動只支援 `12.x`，但執行了 CUDA `13.x` 預編譯檔），請**更新 NVIDIA 顯卡驅動程式**，或改用本機已安裝的 CUDA Toolkit 從原始碼編譯。
+- 更新驅動後，建議執行一次 `tkm cache-clear` 清除舊的 NVRTC 快取。
+
+---
+
+## 4. FP16 跟 BF16 該怎麼選？
 | 模式 | 硬體需求 | 最適合的情境 | 目前限制 |
 | :--- | :--- | :--- | :--- |
 | **`dtype: fp16`**（預設） | `sm_75+`（Turing 以上） | 所有功能——包含 `W4A16`/`W8A16`、`MoE_FFN`、KV-Cache 與 Paged KV | 動態範圍較小（`±65504`），訓練時務必開 `loss_scale=dynamic`。 |
@@ -25,7 +43,7 @@
 
 ---
 
-## 3. 載入 `.tkm` 時出現 `[TKM Shape Error]`
+## 5. 載入 `.tkm` 時出現 `[TKM Shape Error]`
 Tokamak 會在啟動 GPU 前做嚴格形狀檢查，避免靜默記憶體毀損：
 - **奇數通道數：** Plasma 算子、`MixPool` 與 `AvgPool` 使用 `half2` 向量化，通道數必須為**偶數**（如 `32, 64, 128`）。
 - **量化對齊：** `W4A16` / `W8A16` 要求 `group % 8 == 0`、`in_dim % group == 0` 且 `in_dim % 8 == 0`。
@@ -33,29 +51,29 @@ Tokamak 會在啟動 GPU 前做嚴格形狀檢查，避免靜默記憶體毀損�
 
 ---
 
-## 4. 為什麼第一次跑會卡幾秒，第二次就秒開？
+## 6. 為什麼第一次跑會卡幾秒，第二次就秒開？
 第一次執行時，Tokamak 會透過 **NVRTC** 把你的融合／自訂 Kernel 即時編成 GPU 機器碼（CUBIN）並存到本機快取；之後啟動會直接讀取快取。如果你更新了顯卡驅動或想清掉快取重編：
 ```bash
-tkm.exe cache-clear
+tkm cache-clear
 ```
 
 ---
 
-## 5. 我怎麼確定模型或自訂公式的數學梯度是對的？
+## 7. 我怎麼確定模型或自訂公式的數學梯度是對的？
 ```bash
 # 快速 GPU 數值微分驗證
-tkm.exe numcheck
+tkm numcheck
 
 # 完整雙層引擎 + FP64 數學稽核
-tkm_audit.exe --verbose
+tkm_audit --verbose
 
 # 嚴格 IEEE-754 模式（關閉快速數學近似）
-tkm_audit.exe --strict-ieee
+tkm_audit --strict-ieee
 ```
 
 ---
 
-## 6. 常見快問快答
+## 8. 常見快問快答
 - **Q：真的完全不需要 Python 嗎？**
   A：真的！無論訓練、推論、`tkm studio` 還是 `tkm_serve`，全程零 Python。
 - **Q：可以直接載入 PyTorch / HuggingFace 的權重嗎？**

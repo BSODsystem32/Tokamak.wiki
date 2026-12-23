@@ -3,6 +3,7 @@
 # 6. Troubleshooting & FAQ
 
 Plain-English fixes for the most common issues researchers hit.
+> **Note:** Commands below use Linux/cross-platform names (`tkm`, `tkm_audit`); on Windows you can run them as `tkm.exe` / `tkm_audit.exe`.
 
 ---
 
@@ -17,7 +18,24 @@ Plain-English fixes for the most common issues researchers hit.
 
 ---
 
-## 2. FP16 vs. BF16 — Which Should I Pick?
+## 2. Out of Memory (OOM) / VRAM Exhausted
+If a run fails with `cudaErrorMemoryAllocation` / `out of memory`:
+- **Shrink `--batch`** (or `--seq`) and enable gradient accumulation (`--grad-accum 4`) or `checkpoint: true` in your `.tkm` file.
+- **For LLM / VLM / Diffusion inference:** add `--quant w4a16 --kv-quant int8` (or `--tiled-vae --low-vram` for Diffusion).
+- **Check exact static VRAM before training:** run `tkm inspect model.tkm --batch 16 --emit-arena arena.json`.
+- For the full VRAM optimization playbook and hardware sizing table, see **[5. VRAM & Speed Cheat Sheet](05-VRAM-and-Speed-Cheat-Sheet)**.
+
+---
+
+## 3. `CUDA driver version is insufficient` (Driver Mismatch)
+Prebuilt release packages already bundle the CUDA 13.x Runtime libraries (`cudart` / `cublas` / `nvrtc`), **but your system's NVIDIA display driver must still be new enough to support that CUDA runtime version**.
+- Run `nvidia-smi` and check the **`CUDA Version`** shown in the top-right corner.
+- If it is older than the CUDA version shipped in the release (e.g., `12.x` when running a CUDA `13.x` prebuilt binary), **update your NVIDIA GPU driver** (Game Ready / Studio / Data Center driver), or build Tokamak from source against your locally installed CUDA Toolkit.
+- After upgrading your driver, clear the NVRTC kernel cache once with `tkm cache-clear`.
+
+---
+
+## 4. FP16 vs. BF16 — Which Should I Pick?
 | Mode | Hardware | Best For | Current Limitations |
 | :--- | :--- | :--- | :--- |
 | **`dtype: fp16`** (default) | `sm_75+` (Turing & newer) | Everything — including `W4A16`/`W8A16`, `MoE_FFN`, KV-cache & Paged KV-cache | Smaller dynamic range (`±65504`); use `loss_scale=dynamic` during training. |
@@ -25,7 +43,7 @@ Plain-English fixes for the most common issues researchers hit.
 
 ---
 
-## 3. `[TKM Shape Error]` When Loading a `.tkm` File
+## 5. `[TKM Shape Error]` When Loading a `.tkm` File
 Tokamak checks every tensor shape before launching the GPU so you never get silent memory corruption:
 - **Odd channel count:** Plasma ops, `MixPool`, and `AvgPool` use `half2` vectorization and require an **even channel count** (e.g., `32, 64, 128`).
 - **Quantization alignment:** `W4A16` / `W8A16` require `group % 8 == 0`, `in_dim % group == 0`, and `in_dim % 8 == 0`.
@@ -33,29 +51,29 @@ Tokamak checks every tensor shape before launching the GPU so you never get sile
 
 ---
 
-## 4. First Run Takes a Few Seconds, Then It's Instant — Why?
+## 6. First Run Takes a Few Seconds, Then It's Instant — Why?
 Tokamak compiles your custom/fused kernels via **NVRTC** on the first run and saves the compiled CUBINs to a persistent local cache. Subsequent runs load directly from cache. If you upgraded your GPU driver or want a fresh compile:
 ```bash
-tkm.exe cache-clear
+tkm cache-clear
 ```
 
 ---
 
-## 5. How Do I Know a Model / Custom Op Is Mathematically Exact?
+## 7. How Do I Know a Model / Custom Op Is Mathematically Exact?
 ```bash
 # Quick GPU finite-difference calculus check
-tkm.exe numcheck
+tkm numcheck
 
 # Full two-tier engine + FP64 math audit
-tkm_audit.exe --verbose
+tkm_audit --verbose
 
 # Strict IEEE-754 mode (no fast-math approximations)
-tkm_audit.exe --strict-ieee
+tkm_audit --strict-ieee
 ```
 
 ---
 
-## 6. Quick FAQ
+## 8. Quick FAQ
 - **Q: Do I need Python at all?**
   A: No! Not for training, not for inference, not for `tkm studio`, and not for `tkm_serve`.
 - **Q: Can I load weights from PyTorch / HuggingFace?**

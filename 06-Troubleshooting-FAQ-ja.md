@@ -3,6 +3,7 @@
 # 6. トラブルシューティング＆FAQ
 
 研究者がよくつまずくポイントを分かりやすくまとめました。
+> **注：** 以下のコマンド例はクロスプラットフォーム表記（`tkm`、`tkm_audit`）を使用しています。Windows では `tkm.exe`、`tkm_audit.exe` として実行できます。
 
 ---
 
@@ -17,7 +18,24 @@
 
 ---
 
-## 2. FP16 と BF16 はどちらを選ぶべき？
+## 2. メモリ不足（OOM / `out of memory`）が出る
+実行時に `cudaErrorMemoryAllocation` や `out of memory` が発生した場合：
+- **`--batch`（または `--seq`）を減らし**、勾配累積（`--grad-accum 4`）や `.tkm` 内の `checkpoint: true` を有効にしてください。
+- **LLM / VLM / Diffusion 推論：** `--quant w4a16 --kv-quant int8`（Diffusion は `--tiled-vae --low-vram`）を付けて実行します。
+- **学習前に静的 VRAM 使用量を確認：** `tkm inspect model.tkm --batch 16 --emit-arena arena.json` で事前に消費量を確認できます。
+- 詳しい省メモリ設定とチートシートは **[5. VRAM＆速度チートシート](05-VRAM-and-Speed-Cheat-Sheet-ja)** を参照してください。
+
+---
+
+## 3. `CUDA driver version is insufficient`（GPU ドライバが古い）
+ビルド済みバイナリには CUDA 13.x Runtime ライブラリ（`cudart` / `cublas` / `nvrtc`）が同梱されていますが、**実行環境の NVIDIA GPU ドライバ自体がその CUDA バージョンに対応している必要があります**。
+- ターミナルで `nvidia-smi` を実行し、右上の **`CUDA Version`** を確認してください。
+- 同梱ランタイムより古い場合（例：CUDA `13.x` バイナリに対してドライバの上限が `12.x`）は、**NVIDIA ドライバを最新版に更新**するか、ローカルの CUDA Toolkit でソースからビルドしてください。
+- ドライバ更新後は、念のため `tkm cache-clear` で NVRTC キャッシュをクリアすることをおすすめします。
+
+---
+
+## 4. FP16 と BF16 はどちらを選ぶべき？
 | モード | 対応 GPU | おすすめ用途 | 現在の制限 |
 | :--- | :--- | :--- | :--- |
 | **`dtype: fp16`**（既定） | `sm_75+`（Turing 以降） | 全機能対応（`W4A16`/`W8A16`、`MoE_FFN`、KV-Cache、Paged KV を含む） | 表現範囲が狭め（`±65504`）。学習時は `loss_scale=dynamic` 推奨。 |
@@ -25,7 +43,7 @@
 
 ---
 
-## 3. `.tkm` 読み込み時に `[TKM Shape Error]` が出る
+## 5. `.tkm` 読み込み時に `[TKM Shape Error]` が出る
 Tokamak は GPU 実行前にテンソル形状を厳格に検証し、サイレントなメモリ破壊を防ぎます：
 - **チャネル数が奇数：** Plasma 演算子・`MixPool`・`AvgPool` は `half2` ベクトル化を使うため、**偶数チャネル**（例：`32, 64, 128`）が必要です。
 - **量子化アライメント：** `W4A16` / `W8A16` は `group % 8 == 0`、`in_dim % group == 0`、`in_dim % 8 == 0` が必要です。
@@ -33,29 +51,29 @@ Tokamak は GPU 実行前にテンソル形状を厳格に検証し、サイレ�
 
 ---
 
-## 4. 初回実行だけ数秒かかり、2 回目から一瞬なのはなぜ？
+## 6. 初回実行だけ数秒かかり、2 回目から一瞬なのはなぜ？
 初回実行時に **NVRTC** がカスタム／融合カーネルを GPU バイナリ（CUBIN）へ JIT コンパイルし、ローカルキャッシュに保存するためです。GPU ドライバ更新後などにキャッシュを消したい場合：
 ```bash
-tkm.exe cache-clear
+tkm cache-clear
 ```
 
 ---
 
-## 5. モデルや自作数式の勾配が数学的に正しいか確認するには？
+## 7. モデルや自作数式の勾配が数学的に正しいか確認するには？
 ```bash
 # GPU 有限差分チェック
-tkm.exe numcheck
+tkm numcheck
 
 # エンジン＆FP64 数学のフル監査
-tkm_audit.exe --verbose
+tkm_audit --verbose
 
 # 厳格 IEEE-754 モード
-tkm_audit.exe --strict-ieee
+tkm_audit --strict-ieee
 ```
 
 ---
 
-## 6. よくある質問（FAQ）
+## 8. よくある質問（FAQ）
 - **Q：本当に Python は一切不要ですか？**
   A：はい！学習、推論、`tkm studio`、`tkm_serve` すべて Python ゼロで動きます。
 - **Q：PyTorch / HuggingFace の重みを読み込めますか？**
