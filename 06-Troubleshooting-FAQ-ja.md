@@ -1,0 +1,64 @@
+🌐 [English](06-Troubleshooting-FAQ) | [繁體中文](06-Troubleshooting-FAQ-zh-TW) | **日本語**
+
+# 6. トラブルシューティング＆FAQ
+
+研究者がよくつまずくポイントを分かりやすくまとめました。
+
+---
+
+## 1. 学習 Loss が `NaN` や `Inf` になる
+- **`dtype: bf16` に切り替える**（RTX 30/40/50 シリーズや A100/H100 などの `sm_80+` GPU）。BF16 は FP32 と同じ指数部レンジ（`±3.4e38`）を持ち、オーバーフローが極めて起きにくいです。
+- **FP16 を使う場合（`sm_75` や量子化学習）：** 動的 Loss Scaling と勾配クリッピングを必ず有効にしてください：
+  ```yaml
+  optimizer: adamw(beta1=0.9, beta2=0.95, wd=0.01, grad_clip=1.0, loss_scale=dynamic)
+  ```
+- **カスタム `defop` を使っている場合：** `exp(大きな値)`、`log(0)`、`0` 除算がないか確認してください。`min(x, 10.0)` や `+ 1e-6` でガードし、先に `tkm studio` → **Formula Lab** でグラフを確認するのがおすすめです。
+- **`--lr` を下げる**（Transformer なら `1e-3` → `3e-4` など）＋ `warmup=100` を追加します。
+
+---
+
+## 2. FP16 と BF16 はどちらを選ぶべき？
+| モード | 対応 GPU | おすすめ用途 | 現在の制限 |
+| :--- | :--- | :--- | :--- |
+| **`dtype: fp16`**（既定） | `sm_75+`（Turing 以降） | 全機能対応（`W4A16`/`W8A16`、`MoE_FFN`、KV-Cache、Paged KV を含む） | 表現範囲が狭め（`±65504`）。学習時は `loss_scale=dynamic` 推奨。 |
+| **`dtype: bf16`** | `sm_80+`（Ampere 以降） | 密な LLM / SSM / Diffusion / LoRA 学習（オーバーフロー対策に最適） | 現時点では `W4A16`/`W8A16`、`MoE_FFN`、KV-Cache、Paged KV との併用は実行時エラーになります。 |
+
+---
+
+## 3. `.tkm` 読み込み時に `[TKM Shape Error]` が出る
+Tokamak は GPU 実行前にテンソル形状を厳格に検証し、サイレントなメモリ破壊を防ぎます：
+- **チャネル数が奇数：** Plasma 演算子・`MixPool`・`AvgPool` は `half2` ベクトル化を使うため、**偶数チャネル**（例：`32, 64, 128`）が必要です。
+- **量子化アライメント：** `W4A16` / `W8A16` は `group % 8 == 0`、`in_dim % group == 0`、`in_dim % 8 == 0` が必要です。
+- **`Softmax` の二重適用に注意：** `SoftmaxCE`・`SoftmaxFocal`・`SoftmaxMSE` は内部に融合 Softmax を含んでいます。直前に `-> Softmax` を置かないでください。
+
+---
+
+## 4. 初回実行だけ数秒かかり、2 回目から一瞬なのはなぜ？
+初回実行時に **NVRTC** がカスタム／融合カーネルを GPU バイナリ（CUBIN）へ JIT コンパイルし、ローカルキャッシュに保存するためです。GPU ドライバ更新後などにキャッシュを消したい場合：
+```bash
+tkm.exe cache-clear
+```
+
+---
+
+## 5. モデルや自作数式の勾配が数学的に正しいか確認するには？
+```bash
+# GPU 有限差分チェック
+tkm.exe numcheck
+
+# エンジン＆FP64 数学のフル監査
+tkm_audit.exe --verbose
+
+# 厳格 IEEE-754 モード
+tkm_audit.exe --strict-ieee
+```
+
+---
+
+## 6. よくある質問（FAQ）
+- **Q：本当に Python は一切不要ですか？**
+  A：はい！学習、推論、`tkm studio`、`tkm_serve` すべて Python ゼロで動きます。
+- **Q：PyTorch / HuggingFace の重みを読み込めますか？**
+  A：はい。単一／マルチシャード `.safetensors` と `.gguf`（v2/v3）にネイティブ対応しています。
+- **Q：バグ報告や新しい演算子のリクエストはどこへ？**
+  A：[GitHub Issues](https://github.com/BSODsystem32/Tokamak/issues) までどうぞ。数式だけの組み込み演算子なら [CONTRIBUTING_OP.md](https://github.com/BSODsystem32/Tokamak/blob/main/docs/CONTRIBUTING_OP.md) の手順で 5 行で追加できます。

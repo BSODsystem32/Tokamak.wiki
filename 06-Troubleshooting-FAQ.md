@@ -1,0 +1,64 @@
+🌐 **English** | [繁體中文](06-Troubleshooting-FAQ-zh-TW) | [日本語](06-Troubleshooting-FAQ-ja)
+
+# 6. Troubleshooting & FAQ
+
+Plain-English fixes for the most common issues researchers hit.
+
+---
+
+## 1. Training Loss Becomes `NaN` or `Inf`
+- **Switch to `dtype: bf16`** (if you have an RTX 30/40/50 series or A100/H100, i.e., `sm_80+`). BF16 has the same exponent range as FP32 (`±3.4e38`) and rarely overflows.
+- **If using FP16 (`sm_75` or quantized training):** make sure your optimizer enables dynamic loss scaling and gradient clipping:
+  ```yaml
+  optimizer: adamw(beta1=0.9, beta2=0.95, wd=0.01, grad_clip=1.0, loss_scale=dynamic)
+  ```
+- **Using a custom `defop`?** Check for `exp(large_x)` or `log(0)` or `1 / 0`. Clamp inputs safely with `min(x, 10.0)` or add `1e-6`, and verify in `tkm studio` → **Formula Lab** first.
+- **Lower `--lr`** (e.g., from `1e-3` to `3e-4` for Transformers) and add `warmup=100`.
+
+---
+
+## 2. FP16 vs. BF16 — Which Should I Pick?
+| Mode | Hardware | Best For | Current Limitations |
+| :--- | :--- | :--- | :--- |
+| **`dtype: fp16`** (default) | `sm_75+` (Turing & newer) | Everything — including `W4A16`/`W8A16`, `MoE_FFN`, KV-cache & Paged KV-cache | Smaller dynamic range (`±65504`); use `loss_scale=dynamic` during training. |
+| **`dtype: bf16`** | `sm_80+` (Ampere & newer) | Dense LLM / SSM / Diffusion / LoRA training with zero overflow headaches | Currently rejected at runtime if combined with `W4A16`/`W8A16`, `MoE_FFN`, dense KV-cache, or Paged KV-cache. |
+
+---
+
+## 3. `[TKM Shape Error]` When Loading a `.tkm` File
+Tokamak checks every tensor shape before launching the GPU so you never get silent memory corruption:
+- **Odd channel count:** Plasma ops, `MixPool`, and `AvgPool` use `half2` vectorization and require an **even channel count** (e.g., `32, 64, 128`).
+- **Quantization alignment:** `W4A16` / `W8A16` require `group % 8 == 0`, `in_dim % group == 0`, and `in_dim % 8 == 0`.
+- **Don't double-apply `Softmax`:** `SoftmaxCE`, `SoftmaxFocal`, and `SoftmaxMSE` already compute their own fused stable softmax. Do **not** place `-> Softmax` right before them.
+
+---
+
+## 4. First Run Takes a Few Seconds, Then It's Instant — Why?
+Tokamak compiles your custom/fused kernels via **NVRTC** on the first run and saves the compiled CUBINs to a persistent local cache. Subsequent runs load directly from cache. If you upgraded your GPU driver or want a fresh compile:
+```bash
+tkm.exe cache-clear
+```
+
+---
+
+## 5. How Do I Know a Model / Custom Op Is Mathematically Exact?
+```bash
+# Quick GPU finite-difference calculus check
+tkm.exe numcheck
+
+# Full two-tier engine + FP64 math audit
+tkm_audit.exe --verbose
+
+# Strict IEEE-754 mode (no fast-math approximations)
+tkm_audit.exe --strict-ieee
+```
+
+---
+
+## 6. Quick FAQ
+- **Q: Do I need Python at all?**
+  A: No! Not for training, not for inference, not for `tkm studio`, and not for `tkm_serve`.
+- **Q: Can I load weights from PyTorch / HuggingFace?**
+  A: Yes — `.safetensors` (single or multi-shard) and `.gguf` (v2/v3) are supported natively.
+- **Q: Where do I report a bug or request an operator?**
+  A: Open an issue on [GitHub Issues](https://github.com/BSODsystem32/Tokamak/issues), or check [CONTRIBUTING_OP.md](https://github.com/BSODsystem32/Tokamak/blob/main/docs/CONTRIBUTING_OP.md) to add a built-in formula operator in 5 lines.
