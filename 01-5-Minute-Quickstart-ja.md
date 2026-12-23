@@ -41,7 +41,7 @@ tkm.exe demo
 
 ```bash
 # Windows
-tkm.exe studio --port 8080 --open
+tkm studio --port 8080 --open
 
 # Linux（ローカルまたは SSH トンネル経由）
 ./tkm studio --host 127.0.0.1 --port 8080
@@ -57,10 +57,10 @@ tkm.exe studio --port 8080 --open
 ## ステップ 4：リファレンスモデルをターミナルから実行
 ```bash
 # 小型 Hybrid SSM + MoE + GQA モデルを 50 ステップ学習
-tkm.exe run models/tiny_hybrid_ssm.tkm --batch 16 --steps 50
+tkm run models/tiny_hybrid_ssm.tkm --batch 16 --steps 50
 
 # 自動生成された CUDA C++ コードと静的 VRAM アリーナ配置を確認
-tkm.exe inspect models/tiny_hybrid_ssm.tkm --batch 16 --emit generated.cu --emit-arena arena.json
+tkm inspect models/tiny_hybrid_ssm.tkm --batch 16 --emit generated.cu --emit-arena arena.json
 ```
 
 **次へ：** 最新 arXiv 論文の数式をそのまま融合 GPU カーネルにしたい方は **[2. 論文の数式 → CUDA](02-Paper-Formula-to-CUDA-ja)** へどうぞ。

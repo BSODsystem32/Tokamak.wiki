@@ -41,7 +41,7 @@ tkm.exe demo
 
 ```bash
 # Windows
-tkm.exe studio --port 8080 --open
+tkm studio --port 8080 --open
 
 # Linux（本機或透過 SSH tunnel）
 ./tkm studio --host 127.0.0.1 --port 8080
@@ -57,10 +57,10 @@ tkm.exe studio --port 8080 --open
 ## 第四步：從終端機跑一個內建範例模型
 ```bash
 # 訓練一個迷你 Hybrid SSM + MoE + GQA 模型 50 步
-tkm.exe run models/tiny_hybrid_ssm.tkm --batch 16 --steps 50
+tkm run models/tiny_hybrid_ssm.tkm --batch 16 --steps 50
 
 # 偷看 Tokamak 自動生成的 CUDA C++ 原始碼與靜態 VRAM 記憶體配置圖
-tkm.exe inspect models/tiny_hybrid_ssm.tkm --batch 16 --emit generated.cu --emit-arena arena.json
+tkm inspect models/tiny_hybrid_ssm.tkm --batch 16 --emit generated.cu --emit-arena arena.json
 ```
 
 **下一步：** 想把最新 arXiv 論文的數學公式直接變成融合 GPU Kernel？前往 **[2. 論文公式 → CUDA](02-Paper-Formula-to-CUDA-zh-TW)**。

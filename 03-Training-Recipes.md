@@ -2,7 +2,7 @@
 
 # 3. Copy-Paste Training Recipes
 
-Pick the architecture closest to your experiment, save it as a `.tkm` file, and run `tkm.exe run <file.tkm> --batch 16 --steps 100`.
+Pick the architecture closest to your experiment, save it as a `.tkm` file, and run `tkm run <file.tkm> --batch 16 --steps 100`.
 
 ---
 
@@ -47,7 +47,7 @@ flow:
 Already included in the repo as [`models/tiny_hybrid_ssm.tkm`](https://github.com/BSODsystem32/Tokamak/blob/main/models/tiny_hybrid_ssm.tkm):
 
 ```bash
-tkm.exe run models/tiny_hybrid_ssm.tkm --batch 16 --steps 50
+tkm run models/tiny_hybrid_ssm.tkm --batch 16 --steps 50
 ```
 
 Key ingredients inside:
@@ -62,8 +62,8 @@ Key ingredients inside:
 Train a class-conditioned Rectified-Flow DiT or UNet directly from the prebuilt binary and dump a sample PNG grid:
 
 ```bash
-tiny_diffusion_train.exe --arch dit  --steps 600 --sample-steps 25 --cfg 2.5 --out dit_samples.png
-tiny_diffusion_train.exe --arch unet --steps 600 --sample-steps 25 --cfg 2.5 --out unet_samples.png
+tiny_diffusion_train --arch dit  --steps 600 --sample-steps 25 --cfg 2.5 --out dit_samples.png
+tiny_diffusion_train --arch unet --steps 600 --sample-steps 25 --cfg 2.5 --out unet_samples.png
 ```
 
 In `.tkm`, Diffusion models use `TimeEmbed(c)`, `AdaLN` / `GroupNorm`, `@<scope>` U-Net skip connections, and `MSELoss` (see [`models/tiny_dit_flow.tkm`](https://github.com/BSODsystem32/Tokamak/blob/main/models/tiny_dit_flow.tkm) and [`models/tiny_unet_diffusion.tkm`](https://github.com/BSODsystem32/Tokamak/blob/main/models/tiny_unet_diffusion.tkm)).
@@ -76,15 +76,15 @@ Fine-tune a real HuggingFace or GGUF model on a single consumer GPU (e.g., 6–8
 
 ```bash
 # QLoRA SFT (W4A16 trunk + W8A16 Embedding + chunked SoftmaxCE)
-qlora_finetune.exe --model-dir ./Qwen3-0.6B --emb-quant w8a16 --seq 256 --steps 15 --out-dir ./qwen3_lora
+qlora_finetune --model-dir ./Qwen3-0.6B --emb-quant w8a16 --seq 256 --steps 15 --out-dir ./qwen3_lora
 
 # Single-base DPO, reference-free SimPO, or live online GRPO
-align_finetune.exe --model ./Qwen3-0.6B --algo dpo   --steps 12 --lr 5e-4 --out ./dpo_out
-align_finetune.exe --model ./Qwen3-0.6B --algo simpo --steps 12 --lr 5e-4 --beta 2.0 --gamma 0.5 --out ./simpo_out
-align_finetune.exe --model ./Qwen3-0.6B --algo grpo  --data ./prompts.jsonl --group 4 --max-new 24 --out ./grpo_out
+align_finetune --model ./Qwen3-0.6B --algo dpo   --steps 12 --lr 5e-4 --out ./dpo_out
+align_finetune --model ./Qwen3-0.6B --algo simpo --steps 12 --lr 5e-4 --beta 2.0 --gamma 0.5 --out ./simpo_out
+align_finetune --model ./Qwen3-0.6B --algo grpo  --data ./prompts.jsonl --group 4 --max-new 24 --out ./grpo_out
 
 # Multimodal VLM SFT / DPO (with image input)
-align_finetune.exe --model ./SmolVLM-256M-Instruct --image assets/logo.png --algo dpo --steps 8 --seq 192 --out ./vlm_dpo_lora
+align_finetune --model ./SmolVLM-256M-Instruct --image assets/logo.png --algo dpo --steps 8 --seq 192 --out ./vlm_dpo_lora
 ```
 
 > **In `.tkm` files:** adding `quant: w4a16(group=128)` and `lora: r=16, alpha=32` at the top automatically freezes all base weights (`freeze_base = 1`, zero base gradients/optimizer states) and trains only the LoRA adapters.

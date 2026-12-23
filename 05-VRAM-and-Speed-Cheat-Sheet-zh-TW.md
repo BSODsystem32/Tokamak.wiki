@@ -14,7 +14,7 @@
 | **分塊 SoftmaxCE** | `FC(vocab, tie=emb) -> SoftmaxCE(chunk=256)` | 不必在顯存展開整張 `[B*Seq, Vocab]` logits（128K+ 詞表超有感）。 |
 | **梯度累積** | `optimizer: adamw(..., accum_steps=4)` | 縮小單次 micro-batch 顯存，同時維持大等效 batch size。 |
 | **QLoRA（`W4A16` + LoRA）** | `quant: w4a16(group=128)` + `lora: r=16, alpha=32` | 凍結底座壓縮為 4-bit，底座零梯度、零優化器狀態。 |
-| **先看記憶體地圖** | `tkm.exe inspect model.tkm --batch 16 --emit-arena arena.json` | 還沒開練就能精準看到靜態 Arena 大小與生命週期峰值。 |
+| **先看記憶體地圖** | `tkm inspect model.tkm --batch 16 --emit-arena arena.json` | 還沒開練就能精準看到靜態 Arena 大小與生命週期峰值。 |
 
 ---
 
@@ -39,8 +39,8 @@
 2. **測速時關掉瀏覽器與吃顯卡的程式：** 在 Windows WDDM 下，Chrome / Edge 的硬體加速會搶 SM 與 DRAM 頻寬，測 `bench` 前先關掉最準。
 3. **跑內建基準測試：**
    ```bash
-   tkm.exe bench       # 快速參考模型測速
-   tkm.exe bench-all   # 完整參考模型測速套件
+   tkm bench       # 快速參考模型測速
+   tkm bench-all   # 完整參考模型測速套件
    ```
 4. **先搞清楚卡在算力還是頻寬：**
    - **LLM 單人解碼（`batch=1`）** 幾乎 100% 卡 **VRAM 頻寬**——開 `--quant w4a16 --kv-quant int8`（或 `--draft-model` 投機解碼）最有感。

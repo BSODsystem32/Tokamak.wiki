@@ -28,10 +28,10 @@ flow:
 
 そのまま実行：
 ```bash
-tkm.exe run my_act.tkm --batch 16 --steps 25
+tkm run my_act.tkm --batch 16 --steps 25
 ```
 
-> **ヒント：** 生成された CUDA コードを見たい場合は `tkm.exe inspect my_act.tkm --batch 16 --emit my_act.cu` を実行してください。
+> **ヒント：** 生成された CUDA コードを見たい場合は `tkm inspect my_act.tkm --batch 16 --emit my_act.cu` を実行してください。
 
 ---
 
@@ -98,5 +98,5 @@ ssm: RMSNorm(1e-5) -> GatedDeltaNet(heads=4, d=32, decay=SharpDecay, beta=MyBeta
 - **25 種類の組み込み関数：** `exp`, `log` / `ln`, `log1p`, `softplus`, `sqrt`, `rsqrt`, `sin`, `cos`, `tanh`, `erf`, `atan`, `abs`, `floor`, `trunc`, `mod`, `step`, `sigmoid`, `silu`, `relu`, `gelu`, `max`, `min`, `pow`, `clamp`, `where(cond, a, b)`
 
 > **数式が発散しないか不安なときは？**
-> 学習前に `tkm studio` → **Formula Lab** で曲線と 4 次 Richardson 勾配チェックを確認するか、`tkm.exe numcheck` を実行してください。
+> 学習前に `tkm studio` → **Formula Lab** で曲線と 4 次 Richardson 勾配チェックを確認するか、`tkm numcheck` を実行してください。
 > 完全な仕様：[docs/SPEC_DSL.md](https://github.com/BSODsystem32/Tokamak/blob/main/docs/SPEC_DSL.md)。

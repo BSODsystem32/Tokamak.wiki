@@ -2,7 +2,7 @@
 
 # 3. コピペで動く学習レシピ集
 
-実験に近いアーキテクチャを選んで `.tkm` ファイルに保存し、`tkm.exe run <file.tkm> --batch 16 --steps 100` でそのまま学習できます。
+実験に近いアーキテクチャを選んで `.tkm` ファイルに保存し、`tkm run <file.tkm> --batch 16 --steps 100` でそのまま学習できます。
 
 ---
 
@@ -47,7 +47,7 @@ flow:
 リポジトリ内の [`models/tiny_hybrid_ssm.tkm`](https://github.com/BSODsystem32/Tokamak/blob/main/models/tiny_hybrid_ssm.tkm) をそのまま実行できます：
 
 ```bash
-tkm.exe run models/tiny_hybrid_ssm.tkm --batch 16 --steps 50
+tkm run models/tiny_hybrid_ssm.tkm --batch 16 --steps 50
 ```
 
 主な構成要素：
@@ -62,8 +62,8 @@ tkm.exe run models/tiny_hybrid_ssm.tkm --batch 16 --steps 50
 ビルド済みバイナリでクラス条件付き Rectified-Flow DiT / UNet を学習し、サンプル画像グリッドを PNG 出力します：
 
 ```bash
-tiny_diffusion_train.exe --arch dit  --steps 600 --sample-steps 25 --cfg 2.5 --out dit_samples.png
-tiny_diffusion_train.exe --arch unet --steps 600 --sample-steps 25 --cfg 2.5 --out unet_samples.png
+tiny_diffusion_train --arch dit  --steps 600 --sample-steps 25 --cfg 2.5 --out dit_samples.png
+tiny_diffusion_train --arch unet --steps 600 --sample-steps 25 --cfg 2.5 --out unet_samples.png
 ```
 
 `.tkm` では `TimeEmbed(c)`、`AdaLN` / `GroupNorm`、`@<scope>` U-Net スキップ接続、`MSELoss` を使用します（[`models/tiny_dit_flow.tkm`](https://github.com/BSODsystem32/Tokamak/blob/main/models/tiny_dit_flow.tkm) および [`models/tiny_unet_diffusion.tkm`](https://github.com/BSODsystem32/Tokamak/blob/main/models/tiny_unet_diffusion.tkm) を参照）。
@@ -76,15 +76,15 @@ tiny_diffusion_train.exe --arch unet --steps 600 --sample-steps 25 --cfg 2.5 --o
 
 ```bash
 # QLoRA SFT（W4A16 ベース + W8A16 Embedding + チャンク化 SoftmaxCE）
-qlora_finetune.exe --model-dir ./Qwen3-0.6B --emb-quant w8a16 --seq 256 --steps 15 --out-dir ./qwen3_lora
+qlora_finetune --model-dir ./Qwen3-0.6B --emb-quant w8a16 --seq 256 --steps 15 --out-dir ./qwen3_lora
 
 # 単一ベース DPO、リファレンス不要 SimPO、オンラインサンプリング GRPO
-align_finetune.exe --model ./Qwen3-0.6B --algo dpo   --steps 12 --lr 5e-4 --out ./dpo_out
-align_finetune.exe --model ./Qwen3-0.6B --algo simpo --steps 12 --lr 5e-4 --beta 2.0 --gamma 0.5 --out ./simpo_out
-align_finetune.exe --model ./Qwen3-0.6B --algo grpo  --data ./prompts.jsonl --group 4 --max-new 24 --out ./grpo_out
+align_finetune --model ./Qwen3-0.6B --algo dpo   --steps 12 --lr 5e-4 --out ./dpo_out
+align_finetune --model ./Qwen3-0.6B --algo simpo --steps 12 --lr 5e-4 --beta 2.0 --gamma 0.5 --out ./simpo_out
+align_finetune --model ./Qwen3-0.6B --algo grpo  --data ./prompts.jsonl --group 4 --max-new 24 --out ./grpo_out
 
 # マルチモーダル VLM の SFT / DPO（画像入力対応）
-align_finetune.exe --model ./SmolVLM-256M-Instruct --image assets/logo.png --algo dpo --steps 8 --seq 192 --out ./vlm_dpo_lora
+align_finetune --model ./SmolVLM-256M-Instruct --image assets/logo.png --algo dpo --steps 8 --seq 192 --out ./vlm_dpo_lora
 ```
 
 > **`.tkm` での指定：** 先頭に `quant: w4a16(group=128)` と `lora: r=16, alpha=32` を書くだけでベース重みが自動凍結され（`freeze_base = 1`、ベース勾配・オプティマイザ状態ゼロ）、LoRA アダプタのみが学習されます。

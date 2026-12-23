@@ -2,7 +2,7 @@
 
 # 3. 可直接抄的訓練配方庫
 
-挑一個最接近你實驗的架構，存成 `.tkm` 檔，然後執行 `tkm.exe run <檔名.tkm> --batch 16 --steps 100` 就能跑。
+挑一個最接近你實驗的架構，存成 `.tkm` 檔，然後執行 `tkm run <檔名.tkm> --batch 16 --steps 100` 就能跑。
 
 ---
 
@@ -47,7 +47,7 @@ flow:
 儲存庫已內建完整範例 [`models/tiny_hybrid_ssm.tkm`](https://github.com/BSODsystem32/Tokamak/blob/main/models/tiny_hybrid_ssm.tkm)：
 
 ```bash
-tkm.exe run models/tiny_hybrid_ssm.tkm --batch 16 --steps 50
+tkm run models/tiny_hybrid_ssm.tkm --batch 16 --steps 50
 ```
 
 裡面的核心組件：
@@ -62,8 +62,8 @@ tkm.exe run models/tiny_hybrid_ssm.tkm --batch 16 --steps 50
 用內建執行檔直接訓練條件式 Rectified-Flow DiT / UNet 並輸出取樣圖：
 
 ```bash
-tiny_diffusion_train.exe --arch dit  --steps 600 --sample-steps 25 --cfg 2.5 --out dit_samples.png
-tiny_diffusion_train.exe --arch unet --steps 600 --sample-steps 25 --cfg 2.5 --out unet_samples.png
+tiny_diffusion_train --arch dit  --steps 600 --sample-steps 25 --cfg 2.5 --out dit_samples.png
+tiny_diffusion_train --arch unet --steps 600 --sample-steps 25 --cfg 2.5 --out unet_samples.png
 ```
 
 在 `.tkm` 裡，擴散模型使用 `TimeEmbed(c)`、`AdaLN` / `GroupNorm`、`@<scope>` U-Net 跨層跳接與 `MSELoss`（參考 [`models/tiny_dit_flow.tkm`](https://github.com/BSODsystem32/Tokamak/blob/main/models/tiny_dit_flow.tkm) 與 [`models/tiny_unet_diffusion.tkm`](https://github.com/BSODsystem32/Tokamak/blob/main/models/tiny_unet_diffusion.tkm)）。
@@ -76,15 +76,15 @@ tiny_diffusion_train.exe --arch unet --steps 600 --sample-steps 25 --cfg 2.5 --o
 
 ```bash
 # QLoRA SFT（W4A16 主幹 + W8A16 Embedding + 分塊 SoftmaxCE）
-qlora_finetune.exe --model-dir ./Qwen3-0.6B --emb-quant w8a16 --seq 256 --steps 15 --out-dir ./qwen3_lora
+qlora_finetune --model-dir ./Qwen3-0.6B --emb-quant w8a16 --seq 256 --steps 15 --out-dir ./qwen3_lora
 
 # 單底座 DPO、免參考模型 SimPO、或線上即時取樣 GRPO
-align_finetune.exe --model ./Qwen3-0.6B --algo dpo   --steps 12 --lr 5e-4 --out ./dpo_out
-align_finetune.exe --model ./Qwen3-0.6B --algo simpo --steps 12 --lr 5e-4 --beta 2.0 --gamma 0.5 --out ./simpo_out
-align_finetune.exe --model ./Qwen3-0.6B --algo grpo  --data ./prompts.jsonl --group 4 --max-new 24 --out ./grpo_out
+align_finetune --model ./Qwen3-0.6B --algo dpo   --steps 12 --lr 5e-4 --out ./dpo_out
+align_finetune --model ./Qwen3-0.6B --algo simpo --steps 12 --lr 5e-4 --beta 2.0 --gamma 0.5 --out ./simpo_out
+align_finetune --model ./Qwen3-0.6B --algo grpo  --data ./prompts.jsonl --group 4 --max-new 24 --out ./grpo_out
 
 # 多模態 VLM SFT / DPO（帶圖片輸入）
-align_finetune.exe --model ./SmolVLM-256M-Instruct --image assets/logo.png --algo dpo --steps 8 --seq 192 --out ./vlm_dpo_lora
+align_finetune --model ./SmolVLM-256M-Instruct --image assets/logo.png --algo dpo --steps 8 --seq 192 --out ./vlm_dpo_lora
 ```
 
 > **在 `.tkm` 裡：** 只要頂部加上 `quant: w4a16(group=128)` 與 `lora: r=16, alpha=32`，引擎會自動凍結底座權重（`freeze_base = 1`，底座零梯度與零優化器顯存）並只訓練 LoRA adapter。

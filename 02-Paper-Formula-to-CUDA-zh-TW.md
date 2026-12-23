@@ -28,10 +28,10 @@ flow:
 
 直接開跑：
 ```bash
-tkm.exe run my_act.tkm --batch 16 --steps 25
+tkm run my_act.tkm --batch 16 --steps 25
 ```
 
-> **小技巧：** 想親眼看 Tokamak 幫你生了什麼 CUDA 程式碼？跑 `tkm.exe inspect my_act.tkm --batch 16 --emit my_act.cu`。
+> **小技巧：** 想親眼看 Tokamak 幫你生了什麼 CUDA 程式碼？跑 `tkm inspect my_act.tkm --batch 16 --emit my_act.cu`。
 
 ---
 
@@ -98,5 +98,5 @@ ssm: RMSNorm(1e-5) -> GatedDeltaNet(heads=4, d=32, decay=SharpDecay, beta=MyBeta
 - **25 個內建函數：** `exp`, `log` / `ln`, `log1p`, `softplus`, `sqrt`, `rsqrt`, `sin`, `cos`, `tanh`, `erf`, `atan`, `abs`, `floor`, `trunc`, `mod`, `step`, `sigmoid`, `silu`, `relu`, `gelu`, `max`, `min`, `pow`, `clamp`, `where(cond, a, b)`
 
 > **怕自己公式寫爆怎麼辦？**
-> 先打開 `tkm studio` → **Formula Lab** 畫出曲線並跑 4 階 Richardson 梯度檢查，或直接執行 `tkm.exe numcheck`。
+> 先打開 `tkm studio` → **Formula Lab** 畫出曲線並跑 4 階 Richardson 梯度檢查，或直接執行 `tkm numcheck`。
 > 完整語法規格：[docs/SPEC_DSL.md](https://github.com/BSODsystem32/Tokamak/blob/main/docs/SPEC_DSL.md)。

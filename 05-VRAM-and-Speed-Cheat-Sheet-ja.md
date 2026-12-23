@@ -14,7 +14,7 @@ VRAM が足りない、あるいは `tok/s` や学習速度をさらに伸ばし
 | **チャンク化 SoftmaxCE** | `FC(vocab, tie=emb) -> SoftmaxCE(chunk=256)` | 巨大な `[B*Seq, Vocab]` logits を VRAM に展開しない（128K+ 語彙で効果絶大）。 |
 | **勾配累積** | `optimizer: adamw(..., accum_steps=4)` | マイクロバッチの VRAM を抑えつつ実質バッチサイズを維持。 |
 | **QLoRA（`W4A16` + LoRA）** | `quant: w4a16(group=128)` + `lora: r=16, alpha=32` | 凍結ベース重みを 4-bit 圧縮し、ベース勾配・オプティマイザ状態をゼロ化。 |
-| **アリーナ事前確認** | `tkm.exe inspect model.tkm --batch 16 --emit-arena arena.json` | 学習開始前に静的 VRAM 総量とピーク消費量を正確に表示。 |
+| **アリーナ事前確認** | `tkm inspect model.tkm --batch 16 --emit-arena arena.json` | 学習開始前に静的 VRAM 総量とピーク消費量を正確に表示。 |
 
 ---
 
@@ -39,8 +39,8 @@ VRAM が足りない、あるいは `tok/s` や学習速度をさらに伸ばし
 2. **計測時はブラウザなど GPU 使用アプリを閉じる：** Windows WDDM 環境では Chrome / Edge のハードウェアアクセラレーションが SM と DRAM 帯域を奪います。
 3. **組み込みベンチマークを実行する：**
    ```bash
-   tkm.exe bench       # クイックベンチマーク
-   tkm.exe bench-all   # 全リファレンスモデル一括計測
+   tkm bench       # クイックベンチマーク
+   tkm bench-all   # 全リファレンスモデル一括計測
    ```
 4. **計算律速か帯域律速かを見極める：**
    - **LLM 単一デコード（`batch=1`）** はほぼ **VRAM 帯域律速** → `--quant w4a16 --kv-quant int8` や `--draft-model` 投機的デコードが最も効きます。

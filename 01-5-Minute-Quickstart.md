@@ -41,7 +41,7 @@ Don't want to write `.tkm` files by hand yet? Tokamak ships with a **zero-depend
 
 ```bash
 # Windows
-tkm.exe studio --port 8080 --open
+tkm studio --port 8080 --open
 
 # Linux (local or via SSH tunnel)
 ./tkm studio --host 127.0.0.1 --port 8080
@@ -57,10 +57,10 @@ Inside **Tokamak Studio**, you can:
 ## Step 4: Run a Reference Model from the Terminal
 ```bash
 # Train a tiny Hybrid SSM + MoE + GQA model for 50 steps
-tkm.exe run models/tiny_hybrid_ssm.tkm --batch 16 --steps 50
+tkm run models/tiny_hybrid_ssm.tkm --batch 16 --steps 50
 
 # Peek at the exact CUDA C++ code and static VRAM arena Tokamak generated
-tkm.exe inspect models/tiny_hybrid_ssm.tkm --batch 16 --emit generated.cu --emit-arena arena.json
+tkm inspect models/tiny_hybrid_ssm.tkm --batch 16 --emit generated.cu --emit-arena arena.json
 ```
 
 **Next:** Ready to turn a formula from a brand-new arXiv paper into a fused GPU kernel? Go to **[2. Paper Formula → CUDA](02-Paper-Formula-to-CUDA)**.

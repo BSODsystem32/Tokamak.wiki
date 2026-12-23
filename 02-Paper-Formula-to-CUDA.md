@@ -28,10 +28,10 @@ flow:
 
 Run it immediately:
 ```bash
-tkm.exe run my_act.tkm --batch 16 --steps 25
+tkm run my_act.tkm --batch 16 --steps 25
 ```
 
-> **Tip:** Want to see the exact CUDA kernel Tokamak generated? Run `tkm.exe inspect my_act.tkm --batch 16 --emit my_act.cu`.
+> **Tip:** Want to see the exact CUDA kernel Tokamak generated? Run `tkm inspect my_act.tkm --batch 16 --emit my_act.cu`.
 
 ---
 
@@ -98,5 +98,5 @@ ssm: RMSNorm(1e-5) -> GatedDeltaNet(heads=4, d=32, decay=SharpDecay, beta=MyBeta
 - **25 Built-in Functions:** `exp`, `log` / `ln`, `log1p`, `softplus`, `sqrt`, `rsqrt`, `sin`, `cos`, `tanh`, `erf`, `atan`, `abs`, `floor`, `trunc`, `mod`, `step`, `sigmoid`, `silu`, `relu`, `gelu`, `max`, `min`, `pow`, `clamp`, `where(cond, a, b)`
 
 > **How do I check my math didn't blow up?**
-> Open `tkm studio` → **Formula Lab** to plot `f(x)` and its derivatives and run a 4th-order Richardson gradcheck before training, or run `tkm.exe numcheck`.
+> Open `tkm studio` → **Formula Lab** to plot `f(x)` and its derivatives and run a 4th-order Richardson gradcheck before training, or run `tkm numcheck`.
 > Full specification: [docs/SPEC_DSL.md](https://github.com/BSODsystem32/Tokamak/blob/main/docs/SPEC_DSL.md).

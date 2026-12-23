@@ -14,7 +14,7 @@ Out of VRAM? Want faster tok/s or step times? Pick the right knob below — **no
 | **Chunked SoftmaxCE** | `FC(vocab, tie=emb) -> SoftmaxCE(chunk=256)` | Never materializes the full `[B*Seq, Vocab]` logits tensor in VRAM (huge savings for 128K+ vocabularies). |
 | **Gradient Accumulation** | `optimizer: adamw(..., accum_steps=4)` | Keeps effective batch size large while shrinking micro-batch VRAM. |
 | **QLoRA (`W4A16` + LoRA)** | `quant: w4a16(group=128)` + `lora: r=16, alpha=32` | Compresses frozen base weights to 4-bit and allocates zero base gradients/optimizer states. |
-| **Inspect Your Arena** | `tkm.exe inspect model.tkm --batch 16 --emit-arena arena.json` | Shows exact static VRAM footprint and peak liveness before you even start training. |
+| **Inspect Your Arena** | `tkm inspect model.tkm --batch 16 --emit-arena arena.json` | Shows exact static VRAM footprint and peak liveness before you even start training. |
 
 ---
 
@@ -39,8 +39,8 @@ Out of VRAM? Want faster tok/s or step times? Pick the right knob below — **no
 2. **Don't benchmark with browsers or heavy apps open:** On Windows WDDM, Chromium/Edge GPU compositing steals SM cycles and DRAM bandwidth. Close GPU-heavy apps before measuring.
 3. **Run the built-in benchmark suite:**
    ```bash
-   tkm.exe bench       # Quick reference benchmark
-   tkm.exe bench-all   # Full suite across reference models
+   tkm bench       # Quick reference benchmark
+   tkm bench-all   # Full suite across reference models
    ```
 4. **Want to know if you're compute-bound or memory-bound?**
    - **LLM single-token decode (`batch=1`)** is almost always **VRAM bandwidth-bound** — use `--quant w4a16` + `--kv-quant int8` (or `--draft-model` speculative decoding) for the biggest speedup.
