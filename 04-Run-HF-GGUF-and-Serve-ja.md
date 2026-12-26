@@ -75,6 +75,16 @@ curl http://127.0.0.1:8080/v1/chat/completions -H "Content-Type: application/jso
 curl http://127.0.0.1:18092/v1/audio/transcriptions -F "file=@jfk.wav" -F "model=whisper-1"
 ```
 
-対応エンドポイント：`/health`、`/v1/models`、`/v1/chat/completions`（SSE ストリーミング、tools、`json_schema`、Base64 画像）、`/v1/embeddings`、`/v1/audio/transcriptions`、`/v1/images/generations`、`/v1/images/edits`。
+対応エンドポイント：`/livez`、`/readyz`、`/health`、`/v1/models`、`/v1/chat/completions`（SSE ストリーミング、tools、`json_schema`、Base64 画像）、`/v1/embeddings`、`/v1/audio/transcriptions`、`/v1/images/generations`、`/v1/images/edits`。
+
+### 本番デプロイ（環境変数・Docker・systemd）
+- **環境変数：** `TKM_MODEL_DIR`、`TKM_HOST`、`TKM_PORT`、`TKM_API_KEY` に対応（CLI 引数が優先；非 loopback アドレスを `TKM_API_KEY` なしでバインドすると起動時に `[WARNING]` を出力）。
+- **Kubernetes プローブ：** `GET /livez` と `GET /readyz` は API キー認証をバイパスして生存／準備状態を返します（`GET /health` には `"version"` も含まれます）。
+- **コンテナ＆systemd テンプレート：** リポジトリにマルチステージ [deploy/Dockerfile](https://github.com/BSODsystem32/Tokamak/blob/main/deploy/Dockerfile) と強化済み [deploy/tokamak-serve.service](https://github.com/BSODsystem32/Tokamak/blob/main/deploy/tokamak-serve.service) を同梱しています：
+```bash
+# Docker + NVIDIA Container Toolkit でビルド＆起動
+docker build -f deploy/Dockerfile -t tokamak-serve .
+docker run --gpus all -p 8080:8080 -v /models:/models -e TKM_MODEL_DIR=/models/Qwen3-0.6B -e TKM_API_KEY=secret tokamak-serve
+```
 
 CLI リファレンス：[docs/CLI_GUIDE.md](https://github.com/BSODsystem32/Tokamak/blob/main/docs/CLI_GUIDE.md)。

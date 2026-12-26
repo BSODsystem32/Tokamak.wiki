@@ -29,7 +29,7 @@
 
 ## 3. `CUDA driver version is insufficient`（GPU ドライバが古い）
 ビルド済みバイナリには CUDA 13.x Runtime ライブラリ（`cudart` / `cublas` / `nvrtc`）が同梱されていますが、**実行環境の NVIDIA GPU ドライバ自体がその CUDA バージョンに対応している必要があります**。
-- ターミナルで `nvidia-smi` を実行し、右上の **`CUDA Version`** を確認してください。
+- まず `tkm doctor`（または `tkm doctor --json`）を実行すると GPU・ドライバ／ランタイム互換性・NVRTC・キャッシュ状態を一括診断できます。または `nvidia-smi` 右上の **`CUDA Version`** を確認してください。
 - 同梱ランタイムより古い場合（例：CUDA `13.x` バイナリに対してドライバの上限が `12.x`）は、**NVIDIA ドライバを最新版に更新**するか、ローカルの CUDA Toolkit でソースからビルドしてください。
 - ドライバ更新後は、念のため `tkm cache-clear` で NVRTC キャッシュをクリアすることをおすすめします。
 
@@ -78,5 +78,7 @@ tkm_audit --strict-ieee
   A：はい！学習、推論、`tkm studio`、`tkm_serve` すべて Python ゼロで動きます。
 - **Q：PyTorch / HuggingFace の重みを読み込めますか？**
   A：はい。単一／マルチシャード `.safetensors` と `.gguf`（v2/v3）にネイティブ対応しています。
+- **Q：CUDA ヘッダなしで自分の C/C++ プロジェクトに組み込めますか？**
+  A：はい。`make install`（または Release の SDK アーカイブ）から `pkg-config --cflags --libs tokamak` または CMake `find_package(Tokamak REQUIRED)`（`Tokamak::tokamak`）でリンクできます。[examples/sdk_minimal.c](https://github.com/BSODsystem32/Tokamak/blob/main/examples/sdk_minimal.c) と [docs/C_API.md](https://github.com/BSODsystem32/Tokamak/blob/main/docs/C_API.md) を参照してください。
 - **Q：バグ報告や新しい演算子のリクエストはどこへ？**
   A：[GitHub Issues](https://github.com/BSODsystem32/Tokamak/issues) までどうぞ。数式だけの組み込み演算子なら [CONTRIBUTING_OP.md](https://github.com/BSODsystem32/Tokamak/blob/main/docs/CONTRIBUTING_OP.md) の手順で 5 行で追加できます。

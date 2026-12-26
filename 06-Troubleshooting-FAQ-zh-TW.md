@@ -29,7 +29,7 @@
 
 ## 3. 出現 `CUDA driver version is insufficient`（驅動版本過舊）
 雖然預編譯包已經內附 CUDA 13.x Runtime 函式庫（`cudart` / `cublas` / `nvrtc`），**但本機的 NVIDIA 顯卡驅動程式仍須夠新，才能支援該版本的 CUDA Runtime**。
-- 請在終端機執行 `nvidia-smi`，查看右上角顯示的 **`CUDA Version`**。
+- 請先執行 `tkm doctor`（或 `tkm doctor --json`）一次診斷 GPU、驅動與 Runtime 版本、NVRTC 與快取狀態，或執行 `nvidia-smi` 查看右上角的 **`CUDA Version`**。
 - 若版本低於預編譯包所對應的 CUDA 版本（例如本機驅動只支援 `12.x`，但執行了 CUDA `13.x` 預編譯檔），請**更新 NVIDIA 顯卡驅動程式**，或改用本機已安裝的 CUDA Toolkit 從原始碼編譯。
 - 更新驅動後，建議執行一次 `tkm cache-clear` 清除舊的 NVRTC 快取。
 
@@ -78,5 +78,7 @@ tkm_audit --strict-ieee
   A：真的！無論訓練、推論、`tkm studio` 還是 `tkm_serve`，全程零 Python。
 - **Q：可以直接載入 PyTorch / HuggingFace 的權重嗎？**
   A：可以，原生支援單檔／多分片 `.safetensors` 與 `.gguf`（v2/v3）。
+- **Q：可以在自己的 C/C++ 專案裡不引 CUDA 標頭檔直接嵌入 Tokamak 嗎？**
+  A：可以！透過 `make install`（或解壓 Release 的 SDK 包）後，直接用 `pkg-config --cflags --libs tokamak` 或 CMake `find_package(Tokamak REQUIRED)`（`Tokamak::tokamak`）即可連結。範例見 [examples/sdk_minimal.c](https://github.com/BSODsystem32/Tokamak/blob/main/examples/sdk_minimal.c) 與 [docs/C_API.md](https://github.com/BSODsystem32/Tokamak/blob/main/docs/C_API.md)。
 - **Q：發現 Bug 或想許願新算子要去哪？**
   A：歡迎到 [GitHub Issues](https://github.com/BSODsystem32/Tokamak/issues) 回報，或看 [CONTRIBUTING_OP.md](https://github.com/BSODsystem32/Tokamak/blob/main/docs/CONTRIBUTING_OP.md)，只要 5 行公式就能新增內建算子。

@@ -75,6 +75,16 @@ curl http://127.0.0.1:8080/v1/chat/completions -H "Content-Type: application/jso
 curl http://127.0.0.1:18092/v1/audio/transcriptions -F "file=@jfk.wav" -F "model=whisper-1"
 ```
 
-支援端點：`/health`、`/v1/models`、`/v1/chat/completions`（SSE 串流、tools、`json_schema`、Base64 圖片）、`/v1/embeddings`、`/v1/audio/transcriptions`、`/v1/images/generations`、`/v1/images/edits`。
+支援端點：`/livez`、`/readyz`、`/health`、`/v1/models`、`/v1/chat/completions`（SSE 串流、tools、`json_schema`、Base64 圖片）、`/v1/embeddings`、`/v1/audio/transcriptions`、`/v1/images/generations`、`/v1/images/edits`。
+
+### 正式環境部署（環境變數、Docker 與 systemd）
+- **環境變數設定：** 支援 `TKM_MODEL_DIR`、`TKM_HOST`、`TKM_PORT`、`TKM_API_KEY`（CLI 旗標優先於環境變數；若綁定非 loopback 位址且未設 `TKM_API_KEY`，啟動時會輸出 `[WARNING]`）。
+- **Kubernetes 探針：** `GET /livez` 與 `GET /readyz` 免 API Key 即可回應存活／就緒狀態（`GET /health` 亦會回報 `"version"`）。
+- **容器與 systemd 範本：** 專案內建多階段 [deploy/Dockerfile](https://github.com/BSODsystem32/Tokamak/blob/main/deploy/Dockerfile) 與強化版 [deploy/tokamak-serve.service](https://github.com/BSODsystem32/Tokamak/blob/main/deploy/tokamak-serve.service)：
+```bash
+# 使用 Docker + NVIDIA Container Toolkit 建置並啟動
+docker build -f deploy/Dockerfile -t tokamak-serve .
+docker run --gpus all -p 8080:8080 -v /models:/models -e TKM_MODEL_DIR=/models/Qwen3-0.6B -e TKM_API_KEY=secret tokamak-serve
+```
 
 完整參數參考：[docs/CLI_GUIDE.md](https://github.com/BSODsystem32/Tokamak/blob/main/docs/CLI_GUIDE.md)。

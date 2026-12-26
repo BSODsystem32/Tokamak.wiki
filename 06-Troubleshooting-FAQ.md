@@ -29,7 +29,7 @@ If a run fails with `cudaErrorMemoryAllocation` / `out of memory`:
 
 ## 3. `CUDA driver version is insufficient` (Driver Mismatch)
 Prebuilt release packages already bundle the CUDA 13.x Runtime libraries (`cudart` / `cublas` / `nvrtc`), **but your system's NVIDIA display driver must still be new enough to support that CUDA runtime version**.
-- Run `nvidia-smi` and check the **`CUDA Version`** shown in the top-right corner.
+- Run `tkm doctor` (or `tkm doctor --json`) first to see an instant diagnosis of your GPU, driver vs. runtime version, NVRTC, and cache health, or run `nvidia-smi` and check the **`CUDA Version`** in the top-right corner.
 - If it is older than the CUDA version shipped in the release (e.g., `12.x` when running a CUDA `13.x` prebuilt binary), **update your NVIDIA GPU driver** (Game Ready / Studio / Data Center driver), or build Tokamak from source against your locally installed CUDA Toolkit.
 - After upgrading your driver, clear the NVRTC kernel cache once with `tkm cache-clear`.
 
@@ -78,5 +78,7 @@ tkm_audit --strict-ieee
   A: No! Not for training, not for inference, not for `tkm studio`, and not for `tkm_serve`.
 - **Q: Can I load weights from PyTorch / HuggingFace?**
   A: Yes — `.safetensors` (single or multi-shard) and `.gguf` (v2/v3) are supported natively.
+- **Q: Can I embed Tokamak in my own C/C++ project without CUDA headers?**
+  A: Yes — install via `make install` (or extract the release SDK archive) and link with `pkg-config --cflags --libs tokamak` or CMake `find_package(Tokamak REQUIRED)` (`Tokamak::tokamak`). See [examples/sdk_minimal.c](https://github.com/BSODsystem32/Tokamak/blob/main/examples/sdk_minimal.c) and [docs/C_API.md](https://github.com/BSODsystem32/Tokamak/blob/main/docs/C_API.md).
 - **Q: Where do I report a bug or request an operator?**
   A: Open an issue on [GitHub Issues](https://github.com/BSODsystem32/Tokamak/issues), or check [CONTRIBUTING_OP.md](https://github.com/BSODsystem32/Tokamak/blob/main/docs/CONTRIBUTING_OP.md) to add a built-in formula operator in 5 lines.
